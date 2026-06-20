@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>For Ry ♡ - Version 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Quicksand,sans-serif;overflow:hidden;background:#fff7fb;background-image:radial-gradient(circle at 20% 20%,#ffe3ef 0,#fff7fb 40%);color:#6b5060}
+.page{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px;text-align:center;opacity:0;visibility:hidden;transform:scale(.9) rotateY(-30deg);transition:all .9s}
+.page.active{opacity:1;visibility:visible;transform:scale(1) rotateY(0)}
+h1,h2{font-family:Caveat,cursive}
+button{background:#ff9fc2;color:#fff;border:none;border-radius:999px;padding:12px 22px;cursor:pointer;margin-top:18px}
+.loading{width:320px;height:16px;background:#ffd5e7;border-radius:999px;overflow:hidden;margin-top:20px}
+.bar{height:100%;width:0;background:#ff6ea8}
+.photoWrap{background:#fff;padding:14px 14px 60px;border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,.15);position:relative;transform:rotate(-2deg)}
+.photo{width:min(80vw,320px);height:420px;object-fit:cover;cursor:pointer}
+.tape{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:2.5rem}
+.sticker{position:absolute;right:-12px;bottom:-12px;font-size:2rem}
+.reason,.letter{background:#fff;padding:25px;border-radius:18px;max-width:800px;box-shadow:0 10px 25px rgba(0,0,0,.08)}
+.letter{font-family:Caveat,cursive;font-size:1.8rem;text-align:left;white-space:pre-line;max-height:65vh;overflow:auto}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;justify-content:center;align-items:center;z-index:9999}
+#lightbox img{max-width:90%;max-height:90%}
+.finalText{font-family:Caveat,cursive;font-size:clamp(2rem,5vw,4rem)}
+.bg-float{position:fixed;bottom:-60px;pointer-events:none;z-index:-1;opacity:0;animation:floatUp linear forwards}
+@keyframes floatUp{0%{transform:translateY(0)}10%{opacity:1}100%{transform:translateY(-120vh) rotate(360deg);opacity:0}}
+.bg-float{
+    position:fixed;
+    bottom:-60px;
+    pointer-events:none;
+    z-index:-1;
+    opacity:0;
+    animation:floatUp linear forwards;
+    filter:drop-shadow(0 0 8px rgba(255,255,255,.4));
+}
+
+@keyframes floatUp{
+    0%{
+        transform:translateY(0) rotate(0deg);
+        opacity:0;
+    }
+
+    10%{
+        opacity:1;
+    }
+
+    100%{
+        transform:translateY(-120vh) rotate(360deg);
+        opacity:0;
+    }
+}
+</style>
+</head>
+<body>
+
+<audio id="music" loop preload="auto">
+<source src="dear.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicBtn" style="position:fixed;top:15px;right:15px;z-index:9999;">🎵 Play Music</button>
+
+<div id="lightbox" onclick="this.style.display='none'"><img id="lb"></div>
+
+<div id="loading" class="page active">
+<h1 style="font-size:4rem">for ry ♡</h1>
+<p>a gift from spidey</p>
+<div class="loading"><div class="bar" id="bar"></div></div>
+<h2 id="pct">0%</h2>
+</div>
+
+<div id="gift" class="page">
+<h1>untie the ribbon 🎀</h1>
+<div onclick="show('memories')" style="font-size:8rem;cursor:pointer">🎁</div>
+</div>
+
+<div id="memories" class="page">
+<h2>our memories 📸</h2>
+<div class="photoWrap">
+<div class="tape">🎀</div>
+<img id="photo" class="photo" src="photo1.jpg">
+<div class="sticker">💗</div>
+</div>
+<p id="cap" style="margin-top:15px"></p>
+<button onclick="nextMemory()">next memory →</button>
+</div>
+
+<div id="love" class="page">
+<h2>20 things i love about you 💕</h2>
+<div class="reason" id="reason">click below ♡</div>
+<button onclick="nextReason()">pull a reason 🎀</button>
+</div>
+
+<div id="letterPage" class="page">
+<h2>for you 💌</h2>
+<div class="letter"><span id="typed"></span></div>
+<button onclick="ending()">continue ♡</button>
+</div>
+
+<div id="final" class="page">
+<div id="f1" class="finalText"></div>
+<div id="f2" class="finalText"></div>
+<div id="f3" class="finalText"></div>
+<div id="f4" class="finalText"></div>
+<button id="letterBtn" onclick="openLetterPopup()" style="display:none;">💌 Open Letter</button>
+</div>
+
+<div id="letterPopup" style="position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;justify-content:center;align-items:center;padding:20px;z-index:10000;">
+<div style="background:white;width:min(90vw,850px);max-height:80vh;overflow:auto;padding:30px;border-radius:20px;position:relative;">
+<button onclick="closeLetterPopup()" style="position:absolute;top:15px;right:15px;">✕</button>
+<h2 style="font-size:3rem;">💌 For Ry</h2>
+<div style="font-family:Caveat,cursive;font-size:1.8rem;white-space:pre-line;text-align:left;">
+happiest birthday, my love.
+
+i'm seriously running out of ideas on how to surprise you online. sana soon live in na tayo para mas madali na, kasi alam ko naman kung anong gusto mong regalo tuwing birthday mo — wala pang gastos. jk.
+
+kidding aside, i know these past few months have been hard on you. alam kong naging mahirap ang lahat, but i hope you never forget that i'm always here for you. no matter what happens, you'll always have me by your side.
+
+i know you didn't really look forward to your birthday because of everything that happened, but i hope you remember that i do. because every birthday of yours means another year of being with you, another year of loving you, and another year of celebrating life with you.
+
+ayokong dumating yung araw na magbi-birthday ka na wala ka, o magbi-birthday ako na wala ka. i'd hate to see that day. that's why i'm thankful for every single day na kasama kita, may misunderstandings man o wala. every day with you is something i never take for granted.
+
+thank you for staying. thank you for choosing us every day. thank you for making these past 21 months some of the happiest months of my life.
+
+i love you so much, ry. more than you'll ever know.
+
+happy birthday, my love.
+
+love,
+your spidey
+</div></div></div>
+
+<script>
+const floatingItems = [
+    '♡',
+    '♥',
+    '💖',
+    '🎀'
+];
+
+function createFloat(){
+
+    const item = document.createElement('div');
+
+    item.className = 'bg-float';
+
+    item.innerHTML =
+        floatingItems[Math.floor(Math.random() * floatingItems.length)];
+
+    item.style.left = Math.random() * 100 + 'vw';
+
+    item.style.fontSize =
+        (Math.random() * 25 + 15) + 'px';
+
+    item.style.animationDuration =
+        (Math.random() * 8 + 10) + 's';
+
+    document.body.appendChild(item);
+
+    setTimeout(() => {
+        item.remove();
+    }, 18000);
+}
+
+setInterval(createFloat, 350);
+const music=document.getElementById('music');
+const musicBtn=document.getElementById('musicBtn');
+musicBtn.addEventListener('click',()=>music.play());
+
+function show(id){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if(id==='letterPage') typeLetter();
+}
+
+let p=0;
+let loader=setInterval(()=>{
+p++;
+bar.style.width=p+'%';
+pct.innerHTML=p+'%';
+if(p>=100){clearInterval(loader);setTimeout(()=>show('gift'),400);}
+},25);
+
+const memories=[
+['photo1.jpg','our first airbnb together'],
+['photo2.jpg','our goofy pics'],
+['photo3.jpg',"valentine's day"],
+['photo4.jpg','ordinary days become special with you'],
+['photo5.jpg','christmas']
+];
+
+let m=0;
+cap.innerHTML=memories[0][1];
+
+function nextMemory(){
+m++;
+if(m>=memories.length){show('love');return;}
+photo.src=memories[m][0];
+cap.innerHTML=memories[m][1];
+}
+
+const reasons=["your laugh","your smile","your voice","your patience","your eyes","your hugs","your kindness","your honesty","how you comfort me","how you understand me","your stories","your humor","your trust for me","your strength","your soft side","how you care for other people","the little things you remember","the peace you give me","how protective you are","how you stay beside me always"];
+
+let r=0;
+function nextReason(){
+if(r<reasons.length){reason.innerHTML=(r+1)+". "+reasons[r++];}
+else show('letterPage');
+}
+
+const letter=`happiest birthday, my love.
+
+thank you for staying.
+thank you for choosing me every day.
+
+i love you so much, hon.
+
+love, your spidey ♡`;
+
+function typeLetter(){
+if(typed.dataset.done) return;
+let i=0;
+let t=setInterval(()=>{
+typed.innerHTML+=letter.charAt(i);
+i++;
+if(i>=letter.length){clearInterval(t);typed.dataset.done=1;}
+},30);
+}
+
+function ending(){
+show('final');
+setTimeout(()=>f1.innerHTML='21 months later...',1000);
+setTimeout(()=>f2.innerHTML="and i'd still choose you.",3000);
+setTimeout(()=>{f3.innerHTML='happy birthday, bebe';confetti({particleCount:300,spread:180});},5000);
+setTimeout(()=>f4.innerHTML='love,your spidey ♡',7000);
+setTimeout(()=>document.getElementById('letterBtn').style.display='inline-block',8500);
+}
+
+function openLetterPopup(){document.getElementById('letterPopup').style.display='flex';}
+function closeLetterPopup(){document.getElementById('letterPopup').style.display='none';}
+</script>
+</body>
+</html>
